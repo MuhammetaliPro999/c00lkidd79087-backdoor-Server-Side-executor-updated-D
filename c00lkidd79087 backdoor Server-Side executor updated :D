@@ -1,0 +1,375 @@
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
+
+local player = Players.LocalPlayer
+local PlayerGui = player:WaitForChild("PlayerGui")
+
+-- Injection status
+local injected = false
+local toggleGui = nil
+
+-- Clean old GUIs
+if PlayerGui:FindFirstChild("L0OLKIDD0Executor") then
+    PlayerGui["L0OLKIDD0Executor"]:Destroy()
+end
+if PlayerGui:FindFirstChild("AIDS_Toggle") then
+    PlayerGui["AIDS_Toggle"]:Destroy()
+end
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "L0OLKIDD0Executor"
+gui.ResetOnSpawn = false
+gui.Parent = PlayerGui
+gui.Enabled = false
+
+local mainFrame = Instance.new("Frame")
+mainFrame.Size = UDim2.new(0, 580, 0, 390)
+mainFrame.Position = UDim2.new(0.5, -290, 0.5, -195)
+mainFrame.AnchorPoint = Vector2.new(0.5, 0.5)
+mainFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+mainFrame.BorderSizePixel = 0
+mainFrame.Parent = gui
+
+local uiCorner = Instance.new("UICorner")
+uiCorner.CornerRadius = UDim.new(0, 12)
+uiCorner.Parent = mainFrame
+
+-- Make main GUI draggable
+local drag = Instance.new("UIDragDetector")
+drag.Parent = mainFrame
+
+-- Close button (X)
+local closeBtn = Instance.new("TextButton")
+closeBtn.Size = UDim2.new(0, 40, 0, 40)
+closeBtn.Position = UDim2.new(1, -50, 0, 10)
+closeBtn.BackgroundColor3 = Color3.fromRGB(200, 30, 30)
+closeBtn.Text = "X"
+closeBtn.TextColor3 = Color3.new(1,1,1)
+closeBtn.Font = Enum.Font.GothamBold
+closeBtn.TextSize = 24
+closeBtn.BorderSizePixel = 0
+closeBtn.Parent = mainFrame
+
+closeBtn.MouseButton1Click:Connect(function()
+    if toggleGui then
+        toggleGui:Destroy()
+        toggleGui = nil
+    end
+    gui:Destroy()
+end)
+
+closeBtn.MouseEnter:Connect(function()
+    TweenService:Create(closeBtn, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(255, 60, 60)}):Play()
+end)
+closeBtn.MouseLeave:Connect(function()
+    TweenService:Create(closeBtn, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(200, 30, 30)}):Play()
+end)
+
+-- Title (updated without dashes)
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(0, 500, 0, 40)
+title.Position = UDim2.new(0, 40, 0, 10)
+title.BackgroundTransparency = 1
+title.Text = "C00lkidd79087 Executor Backdoor UPDATED"
+title.TextColor3 = Color3.fromRGB(255, 60, 60)
+title.TextSize = 22
+title.Font = Enum.Font.GothamBold
+title.TextXAlignment = Enum.TextXAlignment.Left
+title.Parent = mainFrame
+
+-- Script box
+local scriptBox = Instance.new("TextBox")
+scriptBox.Size = UDim2.new(0, 340, 0, 180)
+scriptBox.Position = UDim2.new(0, 40, 0, 60)
+scriptBox.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+scriptBox.TextColor3 = Color3.new(1,1,1)
+scriptBox.MultiLine = true
+scriptBox.ClearTextOnFocus = false
+scriptBox.PlaceholderText = "Paste script here..."
+scriptBox.Parent = mainFrame
+
+-- Cool button creator
+local function createCoolButton(text, posX, baseColor)
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(0, 110, 0, 45)
+    btn.Position = UDim2.new(0, posX, 0, 250)
+    btn.BackgroundColor3 = baseColor
+    btn.Text = text
+    btn.TextColor3 = Color3.new(1,1,1)
+    btn.Font = Enum.Font.GothamBlack
+    btn.TextSize = 18
+    btn.BorderSizePixel = 0
+    btn.Parent = mainFrame
+
+    local gradient = Instance.new("UIGradient")
+    gradient.Color = ColorSequence.new{
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 100, 100)),
+        ColorSequenceKeypoint.new(1, baseColor)
+    }
+    gradient.Rotation = 90
+    gradient.Parent = btn
+
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, 14)
+    corner.Parent = btn
+
+    btn.MouseEnter:Connect(function()
+        TweenService:Create(btn, TweenInfo.new(0.25, Enum.EasingStyle.Quad), {
+            Size = UDim2.new(0, 120, 0, 50),
+            Position = UDim2.new(0, posX - 5, 0, 245)
+        }):Play()
+        TweenService:Create(gradient, TweenInfo.new(0.25), {Rotation = 45}):Play()
+    end)
+
+    btn.MouseLeave:Connect(function()
+        TweenService:Create(btn, TweenInfo.new(0.25, Enum.EasingStyle.Quad), {
+            Size = UDim2.new(0, 110, 0, 45),
+            Position = UDim2.new(0, posX, 0, 250)
+        }):Play()
+        TweenService:Create(gradient, TweenInfo.new(0.25), {Rotation = 90}):Play()
+    end)
+
+    return btn
+end
+
+local executeBtn = createCoolButton("EXECUTE", 40, Color3.fromRGB(180, 20, 20))
+local clearBtn   = createCoolButton("CLEAR", 160, Color3.fromRGB(80, 80, 80))
+local injectBtn  = createCoolButton("INJECT", 280, Color3.fromRGB(180, 20, 20))
+
+-- Script hub
+local requiresHub = Instance.new("ScrollingFrame")
+requiresHub.Size = UDim2.new(0, 180, 0, 300)
+requiresHub.Position = UDim2.new(0, 390, 0, 60)
+requiresHub.BackgroundTransparency = 1
+requiresHub.BorderSizePixel = 0
+requiresHub.ScrollBarThickness = 6
+requiresHub.Parent = mainFrame
+
+local hubLayout = Instance.new("UIListLayout")
+hubLayout.Padding = UDim.new(0, 8)
+hubLayout.Parent = requiresHub
+
+local function addRequire(name, code)
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(1, 0, 0, 40)
+    btn.BackgroundColor3 = Color3.fromRGB(50, 0, 0)
+    btn.Text = name
+    btn.TextColor3 = Color3.fromRGB(255, 180, 180)
+    btn.TextScaled = true
+    btn.Font = Enum.Font.GothamBold
+    btn.BorderSizePixel = 0
+    btn.Parent = requiresHub
+
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, 10)
+    corner.Parent = btn
+
+    btn.MouseButton1Click:Connect(function()
+        scriptBox.Text = code:gsub("username", player.Name)
+    end)
+end
+
+-- All requires
+addRequire("HappyHub Execute", [[require(91634974327476):Hload("username")]])
+addRequire("c00lgui", [[require(14125553864):Fire("username","c00lkidd")]])
+addRequire("Baseball Bat V5", [[require(4559977647).load("username")]])
+addRequire("Grab Knife V3", [[require(2829943043):Run("username","i baked you a pie")]])
+addRequire("Sledge Hammer", [[require(8038037940).CLoad("username")]])
+addRequire("Server Admin", [[require(4665394711).load("username")]])
+addRequire("Speedster", [[require(134466299169134)("username")]])
+addRequire("SCP 096", [[require(5972874843).load("username")]])
+addRequire("immortality lord", [[require(6534274227)("username")]])
+addRequire("The future", [[require(95368207642466).load("username")]])
+addRequire("Xester v2", [[require(6099241563).load("username")]])
+addRequire("Infinite yeild SS", [[require(7634392335)("username")]])
+addRequire("Ban hammer", [[require(5448035802).Hammer("username","BanHammer")]])
+addRequire("Goner", [[require(4513235536).G("username")]])
+addRequire("Gojo", [[require(14499140823)("username", "sorcerer")]])
+addRequire("Saitama", [[require(14499140823)("username", "saitama2")]])
+addRequire("SAKUNA", [[require(89529616632600)("username", "Sukuna")]])
+addRequire("garou", [[require(0x360754d7)("username","garou")]])
+addRequire("HD admin ranker", [[require(7192763922).load("username")]])
+addRequire("Secret Service Panel", [[require(17073274775)("username")]])
+addRequire("Secret Service Panel DEX Version", [[require(16977144399)("username")]])
+addRequire("Secret Service Administration", [[require(16668858335).skid("username","ssa")]])
+addRequire("Old Secret Service Administration", [[require(16668984909).load("username","1994 days on roblox")]])
+addRequire("flowers", [[require(78954150273241).Flowers("username")]])
+addRequire("Darth Vader", [[require(4622139234).load("username")]])
+addRequire("John doe" , [[require(80147538511861).john('username')]])
+addRequire("pizza man", [[require(103491641253133).piza("username")]])
+addRequire("adrian's mega gui", [[require(5142574517):mega("username")]])
+addRequire("adrian's good gui", [[require(4934614538):adrian("username")]])
+addRequire("kick hammer gun", [[require(2555964157).doom("username")]])
+addRequire("toxic script dont use", [[require(5115793531).scare()]])
+addRequire("fraud that copies users forms", [[require(4952179933).Fraud("username")]])
+addRequire("bete script", [[require(5139373601).load("username")]])
+addRequire("pink car", [[require(4745872847).load("username")]])
+addRequire("bruh ss", [[require(3309735650).blueexss("username")]])
+addRequire("content cop", [[require(3722497194).load("username")]])
+addRequire("kill self gun", [[require(3023538289).load("username")]])
+addRequire("pokeball", [[require(5010133992):Fire("username")]])
+addRequire("arrest script", [[require(2934684058).naenae("Target")]])
+addRequire("toxic script dont use 2", [[require(4124996597).swano()]])
+addRequire("trolling script", [[require(4564681456).catgirl()]])
+addRequire("Spawn noob rubox" ,[[require(5193737424)("COOOLKIDD_662", false)]])
+addRequire("utg project", [[require(5160216694).Ass("username")]])
+addRequire("dimond utg", [[require(5001982403).undetected("username")]])
+addRequire("utg gods", [[require(5146396793).load("username")]])
+addRequire("Cool GUI", [[require(6114289913).c00lgui("username")]])
+addRequire("HD Admin 2", [[require(4893870373).load("username")]])
+addRequire("FUN GEAR GIVERS", [[require(3164199134).johndoe("username", "LOLWHY")]])
+addRequire("BEST WEAPONS", [[require(3231949823).enableWeapons("username")]])
+addRequire("prison gears", [[require(5324586781).po("username", "hi")]])
+addRequire("Synapse x Hub", [[require(4747135187).chakaclownisthedangbestskiddo("username")]])
+addRequire("wary hub", [[require(6487736536).SkiddedHub("username")]])
+addRequire("polaria", [[require("123255432303221"):Pload("username")]])
+addRequire("wary hub v70", [[require(6479375294).fuckyoukid("username")]])
+addRequire("Undetectable Hub", [[require(5516943300).Leak("username")]])
+addRequire("legacy utg", [[require(4588615641):Fire("username")]])
+addRequire("Christmas utg beta", [[require(6551277795)("")]])
+addRequire("open utg", [[require(6510586391).load("username")]])
+addRequire("LcUTG", [[require(6590602166).LcUTG("username")]])
+addRequire("FakeVr", [[require(6223977609)['FakeVr']("username")]])
+addRequire("Sakura hub", [[require(4937114966):SH("username")]])
+addRequire("ultimate trolling gui", [[require(2993514878):Fire("username")]])
+addRequire("05wpâ€™s utg", [[require(4497715977).Lmao("username")]])
+addRequire("0 glitcher", [[require(4828652003).Glitch("username")]])
+addRequire("cathub", [[require(4889580993).unikitty("username")]])
+addRequire("gear gui", [[require(5002495158).Gear("username")]])
+addRequire("legendary scripts", [[require(5016190425):Fire("username")]])
+addRequire("ultimate trolling gui edit", [[require(4701442286).brave("username")]])
+addRequire("vexaton gui", [[require(5025767146).vex("username")]])
+addRequire("doggo admin", [[require(5025744789).doggo("username")]])
+addRequire("non blacklist gui", [[require(4857508756).noblgui("username")]])
+addRequire("Car Spawner GUI", [[require(5130989214).load("username")]])
+addRequire("Working Darth Vader", [[require(4622139234).load("username")]])
+addRequire("CSH Hub", [[require(5172141993):CSH("username")]])
+addRequire("utg 2", [[require(3497222070).load("username")]])
+addRequire("utg 3", [[require(2993514878):Fire("username")]])
+addRequire("stratosphere", [[require(4735711585).load("username")]])
+addRequire("BEAN's Custom admin GUI v2w", [[require(4649145907).oCAG("username")]])
+addRequire("Custom admin GUI", [[require(4497715977).Lmao("username")]])
+addRequire("Give guns (1st person)", [[require(2823974237).giveGuns("username")]])
+addRequire("S3x GUI", [[require(4863172339).Enduro("username")]])
+addRequire("Parkour V1", [[require(4559866696).load("username")]])
+addRequire("Parkour V2", [[require(4560004705).load("username")]])
+addRequire("Combat knife", [[require(4559933678).load("username")]])
+addRequire("Knife v2", [[require(4560191914).load("username")]])
+addRequire("Katana v3", [[require(4559949030).load("username")]])
+addRequire("Bow V2", [[require(4560072580).load("username")]])
+addRequire("Pipe", [[require(4560063191).load("username")]])
+addRequire("Hand combat", [[require(4559973214).load("username")]])
+addRequire("Sans Bone", [[require(4559992486).load("username")]])
+addRequire("Chainsaw", [[require(4560014954).load("username")]])
+addRequire("Global Ragdoll", [[require(4560058879).load("username")]])
+addRequire("Blocky Parkour map", [[require(4560065849).load("username")]])
+addRequire("Vibe Check", [[require(4560126085).load("username")]])
+addRequire("Hunting Rifle", [[require(4062972943).Hunt("username")]])
+addRequire("Revolver", [[require(4063023113).Bang("username")]])
+addRequire("Machine Gun", [[require(4084843279).Machine("username")]])
+addRequire("Rocket launcher", [[require(4084862443).Rocket("username")]])
+addRequire("Team Telset Gui", [[require(106639179150117).Celebratory("username")]])
+addRequire("Team Darius Gui", [[require(127445614272366).op("username")]])
+addRequire("Caducus" , [[require(5686002742):Fire("username","caducus")]])
+addRequire("GDnooby v4" , [[require(115548396641576):V4("username")]])
+
+-- Execute - only works after injection
+executeBtn.MouseButton1Click:Connect(function()
+    if not injected then
+        return
+    end
+
+    local text = scriptBox.Text
+    if text == "" then return end
+
+    for _, remote in ipairs(ReplicatedStorage:GetDescendants()) do
+        if remote:IsA("RemoteEvent") then
+            pcall(function()
+                remote:FireServer(text)
+            end)
+        end
+    end
+end)
+
+-- Clear
+clearBtn.MouseButton1Click:Connect(function()
+    scriptBox.Text = ""
+end)
+
+-- Inject button
+injectBtn.MouseButton1Click:Connect(function()
+    if injected then return end
+
+    injected = true
+    injectBtn.Text = "Injected âœ“"
+    injectBtn.BackgroundColor3 = Color3.fromRGB(0, 150, 0)
+
+    toggleGui = Instance.new("ScreenGui")
+    toggleGui.Name = "AIDS_Toggle"
+    toggleGui.ResetOnSpawn = false
+    toggleGui.Parent = PlayerGui
+
+    local buttonSize = 60
+
+    local button = Instance.new("ImageButton")
+    button.Size = UDim2.new(0, buttonSize, 0, buttonSize)
+    button.Position = UDim2.new(0, 30, 1, -buttonSize - 30)
+    button.BackgroundTransparency = 1
+    button.Image = "rbxassetid://139707687947419"
+    button.ImageColor3 = Color3.fromRGB(255, 60, 60)
+    button.ImageTransparency = 0.2
+    button.ZIndex = 999
+    button.Parent = toggleGui
+
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(1, 0)
+    corner.Parent = button
+
+    button.MouseEnter:Connect(function()
+        TweenService:Create(button, TweenInfo.new(0.2), {ImageTransparency = 0}):Play()
+    end)
+    button.MouseLeave:Connect(function()
+        TweenService:Create(button, TweenInfo.new(0.2), {ImageTransparency = 0.2}):Play()
+    end)
+
+    button.MouseButton1Click:Connect(function()
+        gui.Enabled = not gui.Enabled
+    end)
+
+    -- Draggable for toggle icon
+    local dragging = false
+    local dragStart = nil
+    local startPos = nil
+
+    button.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = true
+            dragStart = input.Position
+            startPos = button.Position
+        end
+    end)
+
+    button.InputEnded:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = false
+        end
+    end)
+
+    UserInputService.InputChanged:Connect(function(input)
+        if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+            local delta = input.Position - dragStart
+            button.Position = UDim2.new(
+                startPos.X.Scale,
+                startPos.X.Offset + delta.X,
+                startPos.Y.Scale,
+                startPos.Y.Offset + delta.Y
+            )
+        end
+    end)
+
+    TweenService:Create(button, TweenInfo.new(0.6), {ImageTransparency = 0.2}):Play()
+end)
+
+gui.Enabled = true
